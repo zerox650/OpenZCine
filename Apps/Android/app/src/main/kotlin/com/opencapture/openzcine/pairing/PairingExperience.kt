@@ -1,4 +1,5 @@
 package com.opencapture.openzcine.pairing
+import com.opencapture.monitorui.localizedCopy
 
 import android.Manifest
 import android.content.Context
@@ -1183,6 +1184,35 @@ public fun PairingExperience(
                         delay(WIFI_SEARCH_PASS_INTERVAL_MILLIS)
                     }
                 }
+                PairingPath.PHONE_HOTSPOT -> {
+                    usbCameras = emptyList()
+                    // The phone hosts the network and the camera joins it. NSD/mDNS is
+                    // unreliable on a SoftAP (the multicast socket is often closed by the
+                    // system), so keep the browse but never depend on it: sweep the hotspot
+                    // subnet for a PTP control port exactly like the Wi-Fi path does.
+                    launch {
+                        environment.hotspotCameras.collect { found ->
+                            if (found.isNotEmpty()) {
+                                cameras = found
+                                wifiSearchMiss = null
+                            }
+                        }
+                    }
+                    while (isActive) {
+                        val report =
+                            environment.searchInfrastructure(
+                                emptyList(),
+                                cameras.associate { it.host to it.name },
+                            )
+                        if (report.foundCamera) {
+                            cameras = report.cameras
+                            wifiSearchMiss = null
+                        } else {
+                            wifiSearchMiss = report.miss
+                        }
+                        delay(WIFI_SEARCH_PASS_INTERVAL_MILLIS)
+                    }
+                }
                 else -> {
                     usbCameras = emptyList()
                     environment.hotspotCameras.collect { cameras = it }
@@ -1712,14 +1742,12 @@ private fun TradeoffRow(
     text: String,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            symbol,
+        Text(localizedCopy(symbol),
             color = color,
             style = MonitorTypography.text(12f, FontWeight.Bold),
             modifier = Modifier.width(12.dp),
         )
-        Text(
-            text,
+        Text(localizedCopy(text),
             color = MonitorPalette.secondary,
             style = MonitorTypography.text(12f).copy(lineHeight = 15.5.sp),
             modifier = Modifier.weight(1f),
@@ -1748,8 +1776,7 @@ private fun NumberedCards(steps: List<String>) {
                         maxLines = 1,
                     )
                 }
-                Text(
-                    step,
+                Text(localizedCopy(step),
                     color = MonitorPalette.secondary,
                     style = MonitorTypography.text(12.5f).copy(lineHeight = 15.5.sp),
                     modifier = Modifier.weight(1f),

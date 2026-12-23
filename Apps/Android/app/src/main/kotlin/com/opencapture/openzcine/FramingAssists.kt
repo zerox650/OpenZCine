@@ -1,4 +1,5 @@
 package com.opencapture.openzcine
+import com.opencapture.monitorui.localizedCopy
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -333,8 +334,7 @@ private const val ALONG_DIVIDER = 0.16f
  */
 @Composable
 private fun SplitComparisonLabel(text: String, offset: Offset) {
-    Text(
-        text = text,
+    Text(text = localizedCopy(text),
         style =
             chromeStyle(8f, FontWeight.SemiBold, mono = true).copy(
                 letterSpacing = 0.5.sp,

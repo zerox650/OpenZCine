@@ -1,4 +1,5 @@
 package com.opencapture.openzcine
+import com.opencapture.monitorui.localizedCopy
 
 import com.opencapture.opencine.nikon.WhiteBalanceTint
 import com.opencapture.opencine.nikon.ShutterPickerPolicy
@@ -1314,11 +1315,11 @@ internal fun CommandExplanationDialog(
     val offersRemoteMode = explanation.remoteModeSetting != null
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(explanation.message) },
-        text = if (offersRemoteMode) ({ Text(NikonRemoteModeText.OFFER) }) else null,
+        title = { Text(localizedCopy(explanation.message)) },
+        text = if (offersRemoteMode) ({ Text(localizedCopy(NikonRemoteModeText.OFFER)) }) else null,
         confirmButton = {
             if (offersRemoteMode) {
-                TextButton(onClick = onUseRemoteMode) { Text(NikonRemoteModeText.ACTION) }
+                TextButton(onClick = onUseRemoteMode) { Text(localizedCopy(NikonRemoteModeText.ACTION)) }
             } else {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
             }
@@ -1343,7 +1344,7 @@ internal fun CommandStabilizationPanel(
         MonitorIndependentSettingsPanel(request.rows, controlsEnabled && commandEnabled, currentSource,
             onSelect = { target, label -> if (label.isNotBlank()) onSelect(target, label) },
             onUnavailable = onUnavailable)
-        feedback?.let { Text(it.message) }
+        feedback?.let { Text(localizedCopy(it.message)) }
     }
 }
 

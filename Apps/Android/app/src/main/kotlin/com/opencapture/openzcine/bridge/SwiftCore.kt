@@ -26,9 +26,31 @@ object SwiftCore {
         // it is loaded through NikonNative, which then reports them available too. MainActivity
         // touches this first thing in onCreate, before any camera session exists.
         if (!NikonNative.load("OpenZCineAndroid")) return@lazy false
-        if (!GyroNative.load("OpenZCineAndroid")) return@lazy false
+        // Gyro and live streaming joined the shared Swift core after the Nikon/session natives.
+        // A staged libOpenZCineAndroid.so built before that (for example the cached Windows seed)
+        // loads fine but exports none of the GyroNative/StreamingNative JNI symbols, so a bare
+        // load() reports success and the first native call crashes with UnsatisfiedLinkError.
+        // Probe one export of each before marking that facade available; callers gate on
+        // GyroNative.isAvailable / StreamingNative.isAvailable, so gyro and RTMPS degrade
+        // quietly while the Nikon session and the rest of the core keep working. A fully staged
+        // Swift core passes both probes and restores every feature on its own.
+        val gyroExportsAvailable =
+            try {
+                GyroNative.calibrationValidate("{}")
+                true
+            } catch (_: UnsatisfiedLinkError) {
+                false
+            }
+        if (gyroExportsAvailable) GyroNative.load("OpenZCineAndroid")
         // The live streaming engine (OpenCine's StreamingNative) is in the same library too.
-        if (!StreamingNative.load("OpenZCineAndroid")) return@lazy false
+        val streamingExportsAvailable =
+            try {
+                StreamingNative.presets()
+                true
+            } catch (_: UnsatisfiedLinkError) {
+                false
+            }
+        if (streamingExportsAvailable) StreamingNative.load("OpenZCineAndroid")
         // Swift Foundation on Android resolves `TimeZone.current` from the libc zone
         // ABBREVIATION ("KST", "CEST"), which ICU rarely recognises, and falls back to
         // GMT, so every Calendar.current wall clock in the core was UTC. The camera

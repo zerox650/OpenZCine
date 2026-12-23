@@ -145,3 +145,7 @@ feedback/
 handbook/node_modules/
 handbook/dist/
 handbook/.astro/
+
+# Local-only workspace notes and cached Swift core binaries
+.workbuddy/
+Apps/Android/.swift-core/

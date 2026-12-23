@@ -1,4 +1,5 @@
 package com.opencapture.openzcine.settings
+import com.opencapture.monitorui.localizedCopy
 
 import com.opencapture.opencine.appkit.MonitorTeleprompterModel
 import com.opencapture.opencine.cameracontrols.MonitorTeleprompterImport
@@ -229,8 +230,7 @@ public class OperatorSettings(private val preferences: SharedPreferences) {
      * tightest path rather than trusting whatever is on disk.
      */
     public val relayEncoderProfile: Text =
-        Text(
-            "sharing.encoderProfile",
+        Text("sharing.encoderProfile",
             default = com.opencapture.openzcine.core.RelayEncoderProfile.LOW_LATENCY.wireValue,
         )
     /**

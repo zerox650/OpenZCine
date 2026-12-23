@@ -1,4 +1,5 @@
 package com.opencapture.openzcine
+import com.opencapture.monitorui.localizedCopy
 
 import android.graphics.Bitmap
 import com.opencapture.opencine.runtime.MonitorJpegFrameDecoder
@@ -646,8 +647,7 @@ internal fun FocusPunchBadge(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = badge,
+        Text(text = localizedCopy(badge),
             style = chromeStyle(11f, androidx.compose.ui.text.font.FontWeight.Bold, mono = true),
             color = LiveDesign.text,
         )
@@ -676,8 +676,7 @@ internal fun LiveFeedColorModeNotice(
             .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = copy,
+        Text(text = localizedCopy(copy),
             style = chromeStyle(9f, androidx.compose.ui.text.font.FontWeight.Bold, mono = true),
             color = LiveDesign.accent,
         )

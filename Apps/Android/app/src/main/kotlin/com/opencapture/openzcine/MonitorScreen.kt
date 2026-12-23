@@ -1,4 +1,5 @@
 package com.opencapture.openzcine
+import com.opencapture.monitorui.localizedCopyStatic
 
 import com.opencapture.opencine.appkit.MonitorReadoutTile
 import android.graphics.Bitmap
@@ -1000,7 +1001,7 @@ internal fun MonitorScreen(
                         ) {
                             driveBeforeBuiltInTimer = cameraProperties.stillCaptureMode
                             applyCameraControl(
-                                request.copy(title = "DRIVE"),
+                                request.copy(title = localizedCopyStatic("DRIVE")),
                                 StillPickerPolicy.SELF_TIMER_LABEL,
                             )
                         }
@@ -1008,7 +1009,7 @@ internal fun MonitorScreen(
                         cameraProperties.stillCaptureMode == StillPickerPolicy.SELF_TIMER_LABEL
                     ) {
                         applyCameraControl(
-                            request.copy(title = "DRIVE"),
+                            request.copy(title = localizedCopyStatic("DRIVE")),
                             driveBeforeBuiltInTimer ?: "Single",
                         )
                         driveBeforeBuiltInTimer = null
@@ -2237,8 +2238,8 @@ internal fun MonitorScreen(
                 MonitorDisplaySection.TIMECODE, action = { photoPillShowsStorage = !photoPillShowsStorage },
                 icon = if (capacity == null) MonitorIcon.IMAGE else null,
                 accessibilityLabel = if (capacity != null) null
-                    else shots?.let(MonitorTextFormat::shotsRemainingAccessibilityLabel) ?: "Shots remaining unknown")
-        } else if (mounted(MonitorDisplaySection.STORAGE)) MonitorOperatorLiveReadout("storage", "Media remaining",
+                    else shots?.let(MonitorTextFormat::shotsRemainingAccessibilityLabel) ?: localizedCopyStatic("Shots remaining unknown"))
+        } else if (mounted(MonitorDisplaySection.STORAGE)) MonitorOperatorLiveReadout("storage", localizedCopyStatic("Media remaining"),
             mediaLabel(), MonitorDisplaySection.STORAGE,
             action = { mediaForm = MonitorStorageReadoutFormat.nextForm(mediaForm, mediaForms().size) }) else null
         val resolutionKind = if (isPhotographyMode) MonitorPickerKind.SIZE else MonitorPickerKind.RESOLUTION
@@ -2248,7 +2249,7 @@ internal fun MonitorScreen(
             if (picker.kind == MonitorPickerKind.QUALITY) 380f else 300f,
             chrome = if (picker.kind in ladderKinds) MonitorOperatorCameraPanelChrome.SHARED_SHEET else MonitorOperatorCameraPanelChrome.CONTENT,
             // Codec and colour are one popup: the codec picker carries the active codec's tones.
-            title = if (picker.kind == MonitorPickerKind.CODEC && codecColor.showsColor) "CODEC · COLOR" else picker.title,
+            title = if (picker.kind == MonitorPickerKind.CODEC && codecColor.showsColor) localizedCopyStatic("CODEC · COLOR") else picker.title,
             subtitle = picker.subtitle) }
             ?: activeCommandControl?.let { request -> MonitorOperatorCameraPanel("command:${request.control.name}",
                 false, chrome = MonitorOperatorCameraPanelChrome.CONTENT, title = request.title,
@@ -2264,17 +2265,26 @@ internal fun MonitorScreen(
             cameraProperties.controlCapabilities.recordingFormats
                 .firstOrNull { it.token == readoutRetention.resolution }?.imageArea,
         )
+        // Keep the last valid stills readout while a single property poll returns a partial snapshot,
+        // so the photo header never drops back to "--" mid-session.
+        val photoReadoutCache = remember((sessionState as? CameraSessionState.Connected)?.identity) {
+            object { var size: String? = null; var quality: String? = null }
+        }
+        val photoSizeReadout = cameraProperties.stillSizeAreaLabel()?.also { photoReadoutCache.size = it }
+            ?: photoReadoutCache.size
+        val photoQualityReadout = cameraProperties.stillQualityCompactLabel()?.also { photoReadoutCache.quality = it }
+            ?: photoReadoutCache.quality
         val headerReadouts = listOfNotNull(
             if (!mounted(MonitorDisplaySection.FORMAT) || isPhotographyMode &&
                 interfaceLayout?.isShown(MonitorReadoutTile.IMAGE_AREA, true) == false) null
             else MonitorOperatorLiveReadout(resolutionKind.name,
                 MONITOR_FORMAT_READOUT_TITLE,
-                if (isPhotographyMode) cameraProperties.stillSizeAreaLabel() else if (isDemoSession || relayedState != null) readoutRetention.resolution else formatLabel,
+                if (isPhotographyMode) photoSizeReadout else if (isDemoSession || relayedState != null) readoutRetention.resolution else formatLabel,
                 MonitorDisplaySection.FORMAT, action = { openSharedPicker(resolutionKind) }),
             if (!mounted(MonitorDisplaySection.CODEC) || isPhotographyMode &&
                 interfaceLayout?.isShown(MonitorReadoutTile.PHOTO_QUALITY, true) == false) null
-            else MonitorOperatorLiveReadout(codecKind.name, "Codec",
-                if (isPhotographyMode) cameraProperties.stillQualityCompactLabel() else if (isDemoSession || relayedState != null) readoutRetention.codec else recordingFormat?.codec?.let(com.opencapture.opencine.nikon.MonitorTextFormat::codecCompactLabel),
+            else MonitorOperatorLiveReadout(codecKind.name, localizedCopyStatic("Codec"),
+                if (isPhotographyMode) photoQualityReadout else if (isDemoSession || relayedState != null) readoutRetention.codec else recordingFormat?.codec?.let(com.opencapture.opencine.nikon.MonitorTextFormat::codecCompactLabel),
                 MonitorDisplaySection.CODEC, action = { openSharedPicker(codecKind) }))
         val quickPickers = nativeSettings.mapNotNull { setting -> setting.picker?.let { setting.kind to it } }.toMap() +
             if (isPhotographyMode) photographyTopPickers else topPillPickers

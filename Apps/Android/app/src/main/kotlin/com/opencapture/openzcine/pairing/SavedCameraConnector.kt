@@ -436,8 +436,27 @@ internal class SavedCameraConnector(
      */
     suspend fun awaitSetup(anchor: SavedCameraRecord, transport: SavedCameraTransport): SavedCameraRecord {
         _phase.value = SavedCameraPhase.WatchingForSetup(anchor.displayTitle, transport)
+        // NSD/mDNS is unreliable on a SoftAP: the system often closes the multicast socket, so a
+        // camera that joined the phone's hotspot never announces itself. Sweep the hotspot subnet
+        // here as well, throttled to every 4th pass (~2s), keeping the last hit between passes.
+        val hotspotSweepPassInterval = 4
+        var sweptCameras = emptyList<DiscoveredCamera>()
+        var sweepCountdown = 0
         try {
             while (true) {
+                if (transport == SavedCameraTransport.PHONE_HOTSPOT && --sweepCountdown <= 0) {
+                    sweepCountdown = hotspotSweepPassInterval
+                    // Refresh the hotspot base in the same pass as the sweep: the 5s background
+                    // tick can still be stale right after the operator turns the hotspot on.
+                    hotspotSubnetBases.value =
+                        withContext(Dispatchers.IO) { SavedCameraRecords.phoneHotspotSubnetBases(localIPv4Interfaces()) }
+                    val report =
+                        environment.searchInfrastructure(
+                            emptyList(),
+                            discoveredCameras.value.associate { it.host to it.name },
+                        )
+                    if (report.foundCamera) sweptCameras = report.cameras
+                }
                 val host =
                     when (transport) {
                         SavedCameraTransport.USB_C -> {
@@ -446,8 +465,9 @@ internal class SavedCameraConnector(
                                 ?: ready.singleOrNull())?.hostKey
                         }
                         SavedCameraTransport.INFRASTRUCTURE, SavedCameraTransport.PHONE_HOTSPOT -> {
+                            val sightings = discoveredCameras.value + sweptCameras
                             val fitting =
-                                discoveredCameras.value.filter {
+                                sightings.filter {
                                     SavedCameraRecords.isPhoneHotspotHost(it.host, hotspotSubnetBases.value) ==
                                         (transport == SavedCameraTransport.PHONE_HOTSPOT)
                                 }

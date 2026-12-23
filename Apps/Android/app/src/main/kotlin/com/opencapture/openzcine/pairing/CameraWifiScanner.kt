@@ -1,4 +1,5 @@
 package com.opencapture.openzcine.pairing
+import com.opencapture.monitorui.localizedCopy
 
 import android.Manifest
 import android.content.Context
@@ -1046,7 +1047,7 @@ internal fun PopupFilledButton(text: String, onClick: () -> Unit) {
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(localizedCopy(text), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -1060,6 +1061,6 @@ internal fun PopupCancelButton(text: String, onClick: () -> Unit) {
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = PopupColors.actionBlue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text(localizedCopy(text), color = PopupColors.actionBlue, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     }
 }

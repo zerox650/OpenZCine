@@ -269,8 +269,41 @@ val stageSwiftCore = tasks.register<Exec>("stageSwiftCore") {
     )
 }
 
+// ── Windows host support (local fork only) ─────────────────────────────────
+// `stageSwiftCore` drives `swift build --swift-sdk aarch64-unknown-linux-android29`,
+// which only runs on a Linux/macOS host. Windows seeds Gradle's jniLibs output from
+// a cached copy produced by WSL (Apps/Android/.swift-core/arm64-v8a, gitignored).
+val isWindowsHost = System.getProperty("os.name").orEmpty().lowercase().contains("windows")
+val stagedSwiftCoreArm64Dir = swiftCoreArm64Directory.get().asFile
+val swiftCoreCacheDir = rootProject.projectDir.resolve(".swift-core/arm64-v8a")
+val swiftCoreCacheLib = File(swiftCoreCacheDir, "libOpenZCineAndroid.so")
+
+val seedSwiftCoreFromCache = if (isWindowsHost) {
+    if (!swiftCoreCacheLib.isFile) {
+        throw GradleException(
+            "Windows build: no cached Swift core at $swiftCoreCacheDir.\n" +
+                "Swift cross-compilation requires a Linux/macOS host. Produce the .so with the WSL build:\n" +
+                "  bash /mnt/f/Open_source_project/wsl-openzcine-android.sh\n" +
+                "then copy app/build/generated/swiftCore/jniLibs/arm64-v8a/*.so\n" +
+                "into Apps/Android/.swift-core/arm64-v8a and rebuild.",
+        )
+    }
+    tasks.register<Copy>("seedSwiftCoreFromCache") {
+        group = "build"
+        description = "Windows: copy the cached Swift core .so into Gradle's jniLibs output."
+        from(swiftCoreCacheDir)
+        into(stagedSwiftCoreArm64Dir)
+    }
+} else {
+    null
+}
+
 tasks.named("preBuild").configure {
-    dependsOn(stageSwiftCore)
+    if (seedSwiftCoreFromCache != null) {
+        dependsOn(seedSwiftCoreFromCache)
+    } else {
+        dependsOn(stageSwiftCore)
+    }
     // Stage local demo clips before any debug asset/lint task reads the
     // generated assets directory (implicit-dependency hygiene).
     dependsOn(stageDebugDemoSamples)

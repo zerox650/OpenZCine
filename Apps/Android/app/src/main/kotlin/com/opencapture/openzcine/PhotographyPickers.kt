@@ -1,4 +1,6 @@
 package com.opencapture.openzcine
+import com.opencapture.monitorui.localizedCopyStatic
+import com.opencapture.monitorui.localizedCopy
 
 import androidx.compose.ui.res.stringResource
 import com.opencapture.opencine.cameracontrols.CaptureDrumWheel
@@ -227,15 +229,15 @@ internal fun photographyCaptureSettings(
     val modePicker =
         MonitorPickerPresentation(
             kind = MonitorPickerKind.MODE,
-            title = "MODE",
-            subtitle = "Exposure program",
+            title = localizedCopyStatic("MODE"),
+            subtitle = localizedCopyStatic("Exposure program"),
             modes =
                 listOf(
                     MonitorPickerModePresentation(
-                        label = "Mode",
+                        label = localizedCopyStatic("Mode"),
                         request =
                             CommandControlRequest(
-                                title = "MODE",
+                                title = localizedCopyStatic("MODE"),
                                 control = CameraControl.EXPOSURE_MODE,
                                 currentValue = exposureMode?.takeIf { it in modeOptions }.orEmpty(),
                                 options = modeOptions,
@@ -243,10 +245,10 @@ internal fun photographyCaptureSettings(
                         applyValueOnActivate = false,
                     ),
                     MonitorPickerModePresentation(
-                        label = "U Mode",
+                        label = localizedCopyStatic("U Mode"),
                         request =
                             CommandControlRequest(
-                                title = "MODE",
+                                title = localizedCopyStatic("MODE"),
                                 control = CameraControl.STILL_USER_MODE_PROGRAM,
                                 currentValue = userProgram.orEmpty(),
                                 options = userModeOptions,
@@ -280,14 +282,14 @@ internal fun photographyCaptureSettings(
             label = if (auto) "Auto" else "Manual",
             request =
                 CommandControlRequest(
-                    title = "ISO",
+                    title = localizedCopyStatic("ISO"),
                     control = CameraControl.STILL_ISO,
                     currentValue = isoCurrent,
                     options = isoOptions,
                 ),
             activateRequest =
                 CommandControlRequest(
-                    title = "ISO",
+                    title = localizedCopyStatic("ISO"),
                     control = CameraControl.STILL_ISO_AUTO,
                     currentValue = if (auto) "On" else "Off",
                     options = listOf("On", "Off"),
@@ -301,13 +303,13 @@ internal fun photographyCaptureSettings(
     val isoPicker =
         MonitorPickerPresentation(
             kind = MonitorPickerKind.ISO,
-            title = "ISO",
-            subtitle = "Sensitivity",
+            title = localizedCopyStatic("ISO"),
+            subtitle = localizedCopyStatic("Sensitivity"),
             modes = listOf(isoMode(auto = true), isoMode(auto = false)),
             // Camera truth: the body's Auto-ISO readback picks the open tab.
             initialModeIndex = if (properties.isoAuto == true) 0 else 1,
             popup = NikonCapturePopupState(
-                kind = NikonCapturePopupKind.STILL_ISO, title = "ISO", subtitle = "Sensitivity", modes = emptyList(),
+                kind = NikonCapturePopupKind.STILL_ISO, title = localizedCopyStatic("ISO"), subtitle = localizedCopyStatic("Sensitivity"), modes = emptyList(),
                 circuitIndex = if (properties.isoAuto == true) 0 else 1, photography = true,
                 liveIso = properties.iso?.toInt(), stillAllowsManualIso = allowsManualISO,
             ),
@@ -323,8 +325,8 @@ internal fun photographyCaptureSettings(
     val shutterPicker =
         flat(
             kind = MonitorPickerKind.SHUTTER,
-            title = "SHUTTER",
-            subtitle = "Speed",
+            title = localizedCopyStatic("SHUTTER"),
+            subtitle = localizedCopyStatic("Speed"),
             control = CameraControl.STILL_SHUTTER,
             options = cameraShutter ?: StillPickerLadders.SHUTTER_OPTIONS,
             current = properties.shutterSpeed,
@@ -339,8 +341,8 @@ internal fun photographyCaptureSettings(
     val irisPicker =
         flat(
             kind = MonitorPickerKind.IRIS,
-            title = "IRIS",
-            subtitle = "Aperture",
+            title = localizedCopyStatic("IRIS"),
+            subtitle = localizedCopyStatic("Aperture"),
             control = CameraControl.STILL_IRIS,
             options = cameraApertures ?: StillPickerLadders.IRIS_OPTIONS,
             current = properties.iris,
@@ -358,15 +360,15 @@ internal fun photographyCaptureSettings(
     val drivePicker =
         MonitorPickerPresentation(
             kind = MonitorPickerKind.DRIVE,
-            title = "DRIVE",
-            subtitle = "Release mode",
+            title = localizedCopyStatic("DRIVE"),
+            subtitle = localizedCopyStatic("Release mode"),
             modes =
                 listOf(
                     MonitorPickerModePresentation(
-                        label = "Drive",
+                        label = localizedCopyStatic("Drive"),
                         request =
                             CommandControlRequest(
-                                title = "DRIVE",
+                                title = localizedCopyStatic("DRIVE"),
                                 control = CameraControl.STILL_DRIVE,
                                 currentValue =
                                     properties.stillCaptureMode?.takeIf { it in driveOptions }.orEmpty(),
@@ -377,12 +379,12 @@ internal fun photographyCaptureSettings(
                         disabled = builtInTimerOn,
                     ),
                     MonitorPickerModePresentation(
-                        label = "Built-in Timer",
+                        label = localizedCopyStatic("Built-in Timer"),
                         request =
                             CommandControlRequest(
                                 // The title routes this tab's writes to the
                                 // engage/restore logic, never a raw drive write.
-                                title = "Built-in Timer",
+                                title = localizedCopyStatic("Built-in Timer"),
                                 control = CameraControl.STILL_DRIVE,
                                 currentValue =
                                     when (properties.stillCaptureMode) {
@@ -397,10 +399,10 @@ internal fun photographyCaptureSettings(
                         showsTimerShots = true,
                     ),
                     MonitorPickerModePresentation(
-                        label = "App-timer",
+                        label = localizedCopyStatic("App-timer"),
                         request =
                             CommandControlRequest(
-                                title = "App-timer",
+                                title = localizedCopyStatic("App-timer"),
                                 control = CameraControl.STILL_DRIVE,
                                 currentValue = photoTimerLabel(photoTimerDelaySeconds),
                                 options = StillPickerLadders.APP_TIMER_OPTIONS,
@@ -412,7 +414,7 @@ internal fun photographyCaptureSettings(
                     // App-driven focus stacking (#458): the drum is the frame count; step,
                     // direction, Start Stack and the body's own focus shift sit in the footer.
                     MonitorPickerModePresentation(
-                        label = "Stack",
+                        label = localizedCopyStatic("Stack"),
                         request =
                             CommandControlRequest(
                                 // The title routes this tab's picks to the stack settings,
@@ -456,15 +458,15 @@ internal fun photographyCaptureSettings(
     val focusPicker =
         MonitorPickerPresentation(
             kind = MonitorPickerKind.FOCUS,
-            title = "FOCUS",
-            subtitle = "AF mode",
+            title = localizedCopyStatic("FOCUS"),
+            subtitle = localizedCopyStatic("AF mode"),
             modes =
                 listOf(
                     MonitorPickerModePresentation(
-                        label = "Mode",
+                        label = localizedCopyStatic("Mode"),
                         request =
                             CommandControlRequest(
-                                title = "FOCUS",
+                                title = localizedCopyStatic("FOCUS"),
                                 control = CameraControl.STILL_FOCUS_MODE,
                                 currentValue =
                                     properties.activeFocusMode(photography = true)
@@ -474,10 +476,10 @@ internal fun photographyCaptureSettings(
                         applyValueOnActivate = false,
                     ),
                     MonitorPickerModePresentation(
-                        label = "Area",
+                        label = localizedCopyStatic("Area"),
                         request =
                             CommandControlRequest(
-                                title = "FOCUS",
+                                title = localizedCopyStatic("FOCUS"),
                                 control = CameraControl.STILL_FOCUS_AREA,
                                 currentValue =
                                     properties.focusArea?.takeIf { it in focusAreaOptions }.orEmpty(),
@@ -486,10 +488,10 @@ internal fun photographyCaptureSettings(
                         applyValueOnActivate = false,
                     ),
                     MonitorPickerModePresentation(
-                        label = "Subject",
+                        label = localizedCopyStatic("Subject"),
                         request =
                             CommandControlRequest(
-                                title = "FOCUS",
+                                title = localizedCopyStatic("FOCUS"),
                                 control = CameraControl.STILL_FOCUS_SUBJECT,
                                 currentValue =
                                     properties.focusSubject?.takeIf { it in focusSubjectOptions }.orEmpty(),
@@ -503,8 +505,8 @@ internal fun photographyCaptureSettings(
     val meterPicker =
         flat(
             kind = MonitorPickerKind.METER,
-            title = "METER",
-            subtitle = "Metering pattern",
+            title = localizedCopyStatic("METER"),
+            subtitle = localizedCopyStatic("Metering pattern"),
             control = CameraControl.STILL_METER,
             options = advertised(CameraControl.STILL_METER, StillPickerLadders.METER_OPTIONS),
             current = properties.meteringMode,
@@ -513,8 +515,8 @@ internal fun photographyCaptureSettings(
     val profilePicker =
         flat(
             kind = MonitorPickerKind.PROFILE,
-            title = "PROFILE",
-            subtitle = "Picture control",
+            title = localizedCopyStatic("PROFILE"),
+            subtitle = localizedCopyStatic("Picture control"),
             control = CameraControl.STILL_PICTURE_CONTROL,
             options =
                 advertised(
@@ -549,8 +551,8 @@ internal fun photographyCaptureSettings(
     val evPicker =
         flat(
             kind = MonitorPickerKind.EV,
-            title = "EV",
-            subtitle = "Exposure compensation",
+            title = localizedCopyStatic("EV"),
+            subtitle = localizedCopyStatic("Exposure compensation"),
             control = CameraControl.STILL_EXPOSURE_COMPENSATION,
             options = advertised(CameraControl.STILL_EXPOSURE_COMPENSATION, emptyList()),
             current = properties.exposureBias,
@@ -558,11 +560,11 @@ internal fun photographyCaptureSettings(
 
     // iOS `photographyCaptureValues`: same tiles, same order, same width pins.
     return listOf(
-        tile(MonitorPickerKind.MODE, "MODE", properties.exposureMode, "Auto", modePicker),
-        tile(MonitorPickerKind.ISO, "ISO", properties.iso?.toString(), "25600", isoPicker),
+        tile(MonitorPickerKind.MODE, localizedCopyStatic("MODE"), properties.exposureMode, "Auto", modePicker),
+        tile(MonitorPickerKind.ISO, localizedCopyStatic("ISO"), properties.iso?.toString(), "25600", isoPicker),
         tile(
             MonitorPickerKind.SHUTTER,
-            "SHUTTER",
+            localizedCopyStatic("SHUTTER"),
             properties.shutterSpeed,
             "1/16000",
             shutterPicker,
@@ -571,7 +573,7 @@ internal fun photographyCaptureSettings(
         ),
         tile(
             MonitorPickerKind.IRIS,
-            "IRIS",
+            localizedCopyStatic("IRIS"),
             properties.iris,
             "f/2.8",
             irisPicker,
@@ -579,7 +581,7 @@ internal fun photographyCaptureSettings(
         ),
         tile(
             MonitorPickerKind.EV,
-            "EV",
+            localizedCopyStatic("EV"),
             properties.exposureBias,
             "+5.0",
             evPicker,
@@ -588,14 +590,14 @@ internal fun photographyCaptureSettings(
         ),
         tile(
             MonitorPickerKind.DRIVE,
-            "DRIVE",
+            localizedCopyStatic("DRIVE"),
             compactDriveLabel(properties.stillCaptureMode),
             "Single",
             drivePicker,
         ),
         tile(
             MonitorPickerKind.FOCUS,
-            "FOCUS",
+            localizedCopyStatic("FOCUS"),
             // Stills AF mode only — leftover movie AF-F on this tile is #272.
             properties.activeFocusMode(photography = true),
             "Wide-L",
@@ -603,17 +605,17 @@ internal fun photographyCaptureSettings(
         ),
         tile(
             MonitorPickerKind.WHITE_BALANCE,
-            "WB",
+            localizedCopyStatic("WB"),
             stillWhiteBalanceValue(properties),
             "5560K",
             wbPicker?.let { picker ->
                 picker.copy(popup = nikonCapturePopup(picker).copy(photography = true))
             },
         ),
-        tile(MonitorPickerKind.METER, "METER", properties.meteringMode, "Matrix", meterPicker),
+        tile(MonitorPickerKind.METER, localizedCopyStatic("METER"), properties.meteringMode, "Matrix", meterPicker),
         tile(
             MonitorPickerKind.PROFILE,
-            "PROFILE",
+            localizedCopyStatic("PROFILE"),
             compactPictureControlLabel(properties.pictureControl),
             "Auto",
             profilePicker,
@@ -634,15 +636,15 @@ internal fun photographyTopBarPickers(
     val sizePicker =
         MonitorPickerPresentation(
             kind = MonitorPickerKind.SIZE,
-            title = "SIZE",
-            subtitle = "Area · size",
+            title = localizedCopyStatic("SIZE"),
+            subtitle = localizedCopyStatic("Area · size"),
             modes =
                 listOf(
                     MonitorPickerModePresentation(
-                        label = "Area",
+                        label = localizedCopyStatic("Area"),
                         request =
                             CommandControlRequest(
-                                title = "SIZE",
+                                title = localizedCopyStatic("SIZE"),
                                 control = CameraControl.STILL_IMAGE_AREA,
                                 currentValue =
                                     properties.imageArea
@@ -652,10 +654,10 @@ internal fun photographyTopBarPickers(
                         applyValueOnActivate = false,
                     ),
                     MonitorPickerModePresentation(
-                        label = "Size",
+                        label = localizedCopyStatic("Size"),
                         request =
                             CommandControlRequest(
-                                title = "SIZE",
+                                title = localizedCopyStatic("SIZE"),
                                 control = CameraControl.STILL_IMAGE_SIZE,
                                 currentValue =
                                     (cameraSizes ?: StillPickerLadders.SIZE_OPTIONS).let { all ->
@@ -670,15 +672,15 @@ internal fun photographyTopBarPickers(
     val qualityPicker =
         MonitorPickerPresentation(
             kind = MonitorPickerKind.QUALITY,
-            title = "QUALITY",
-            subtitle = "RAW · JPEG/HEIF",
+            title = localizedCopyStatic("QUALITY"),
+            subtitle = localizedCopyStatic("RAW · JPEG/HEIF"),
             modes =
                 listOf(
                     MonitorPickerModePresentation(
-                        label = "QUALITY",
+                        label = localizedCopyStatic("QUALITY"),
                         request =
                             CommandControlRequest(
-                                title = "QUALITY",
+                                title = localizedCopyStatic("QUALITY"),
                                 control = CameraControl.STILL_QUALITY,
                                 currentValue = properties.compression.orEmpty(),
                                 options = StillPickerLadders.QUALITY_OPTIONS,
@@ -716,8 +718,7 @@ internal fun TimerShotsRow(
         )
         Box(Modifier.weight(1f))
         TimerShotsStepButton("−", enabled = enabled && count > 1) { onAdjust(-1) }
-        Text(
-            "$count",
+        Text(localizedCopy("$count"),
             style = chromeStyle(17f, FontWeight.SemiBold, mono = true),
             color = LiveDesign.text,
             modifier = Modifier.width(28.dp),
@@ -742,8 +743,7 @@ private fun TimerShotsStepButton(
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            symbol,
+        Text(localizedCopy(symbol),
             style = chromeStyle(13f, FontWeight.Bold),
             color = if (enabled) LiveDesign.accent else LiveDesign.faint,
         )
@@ -774,8 +774,7 @@ internal fun FocusStackFooter(
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FocusStackRow(stringResource(R.string.ui_step), enabled = enabled && !running) {
             TimerShotsStepButton("−", enabled = enabled && !running && settings.step > 1) { onAdjustStep(-1) }
-            Text(
-                "${settings.step}",
+            Text(localizedCopy("${settings.step}"),
                 style = chromeStyle(17f, FontWeight.SemiBold, mono = true),
                 color = LiveDesign.text,
                 modifier = Modifier.width(28.dp),
@@ -1049,8 +1048,7 @@ internal fun ExposureClockBadge(
                 }
             }
         } ?: return
-    Text(
-        text,
+    Text(localizedCopy(text),
         style = chromeStyle(12f, FontWeight.SemiBold, mono = true),
         color = LiveDesign.text,
         modifier =
@@ -1127,8 +1125,7 @@ private fun FocusStackRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            title,
+        Text(localizedCopy(title),
             style = chromeStyle(12f, FontWeight.SemiBold).copy(letterSpacing = 1.sp),
             color = LiveDesign.muted,
             maxLines = 1,
@@ -1159,8 +1156,7 @@ private fun FocusStackChip(
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            label,
+        Text(localizedCopy(label),
             style = chromeStyle(12f, FontWeight.SemiBold).copy(letterSpacing = 0.5.sp),
             color = if (selected) LiveDesign.accent else LiveDesign.text,
             maxLines = 1,
@@ -1226,8 +1222,7 @@ internal fun QualityPickerPanelBody(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    Text(
-                        picker.title,
+                    Text(localizedCopy(picker.title),
                         style = chromeStyle(18f, FontWeight.ExtraBold).copy(letterSpacing = 2.sp),
                         color = LiveDesign.text,
                         maxLines = 1,
@@ -1293,7 +1288,7 @@ internal fun QualityPickerPanelBody(
                         ) {
                             onSelect(
                                 CommandControlRequest(
-                                    title = "NEF",
+                                    title = localizedCopyStatic("NEF"),
                                     control = CameraControl.STILL_RAW_COMPRESSION,
                                     currentValue = nefCompression ?: option,
                                     options = nefOptions,
@@ -1354,8 +1349,7 @@ internal fun QualityPickerPanelBody(
 
 @Composable
 private fun QualityColumnCaption(caption: String) {
-    Text(
-        caption,
+    Text(localizedCopy(caption),
         style = chromeStyle(11f, FontWeight.SemiBold, mono = true).copy(letterSpacing = 1.5.sp),
         color = LiveDesign.faint,
         maxLines = 1,
@@ -1385,8 +1379,7 @@ private fun QualityOptionChip(
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            label,
+        Text(localizedCopy(label),
             style = chromeStyle(12f, FontWeight.SemiBold),
             color = if (active) LiveDesign.accent else LiveDesign.muted,
             maxLines = 1,

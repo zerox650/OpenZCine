@@ -1,6 +1,7 @@
 @file:androidx.media3.common.util.UnstableApi
 
 package com.opencapture.openzcine.media
+import com.opencapture.monitorui.localizedCopy
 
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -225,7 +226,7 @@ internal fun MediaPlaybackScreen(
 private fun PlaybackLoading(message: String) {
     Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
         CircularProgressIndicator(color = LiveDesign.muted)
-        Text(message, Modifier.padding(top = 12.dp), style = chromeStyle(12f, FontWeight.Medium),
+        Text(localizedCopy(message), Modifier.padding(top = 12.dp), style = chromeStyle(12f, FontWeight.Medium),
             color = LiveDesign.muted)
     }
 }

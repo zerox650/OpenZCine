@@ -1,4 +1,5 @@
 package com.opencapture.openzcine
+import com.opencapture.monitorui.localizedCopy
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -187,8 +188,7 @@ internal fun PowerZoomRocker(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    "HI-RES",
+                Text(localizedCopy("HI-RES"),
                     color = if (hiResOn) LiveDesign.accent else LiveDesign.muted,
                     fontSize = 8.sp,
                     fontWeight = FontWeight.Bold,

@@ -1,4 +1,5 @@
 package com.opencapture.openzcine
+import com.opencapture.monitorui.localizedCopy
 
 import androidx.compose.ui.res.stringResource
 import com.opencapture.opencine.appkit.MonitorReadoutTile
@@ -1456,8 +1457,7 @@ internal fun MFDriveStrip(
                 .padding(vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                "∞",
+            Text(localizedCopy("∞"),
                 style = chromeStyle(12f, FontWeight.SemiBold, mono = true),
                 color = if (atEnd == 1) LiveDesign.accent else LiveDesign.muted,
             )
@@ -1499,8 +1499,7 @@ internal fun MFDriveStrip(
                 softWrap = false,
             )
             dialFraction?.let { fraction ->
-                Text(
-                    "${Math.round(fraction * 100)}",
+                Text(localizedCopy("${Math.round(fraction * 100)}"),
                     style = chromeStyle(9f, FontWeight.SemiBold, mono = true),
                     color = LiveDesign.text,
                 )

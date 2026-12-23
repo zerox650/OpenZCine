@@ -930,7 +930,7 @@ private fun ClipArtwork(
                     ) {
                         // Tagged with the still's own orientation by the shared Nikon layer; one that
                         // carries none falls back to what this session learned from the full file.
-                        NikonNative.sessionUprightThumbnail(connectionOwner, clip.handle.toInt(), clip.filename)?.let { jpeg ->
+                        NikonThumbnailCompat.load(connectionOwner, clip.handle.toInt(), clip.filename)?.let { jpeg ->
                             // The tag answers the still's orientation, which also sizes its grid card.
                             MonitorBitmapDecoder.exifOrientation(jpeg)?.let {
                                 MediaExifOrientation.learn(clip.libraryKey(cameraID), it)

@@ -313,7 +313,7 @@ internal fun OperatorSettingsScreen(
             is CameraSessionState.Connected -> "Connected"
             CameraSessionState.Connecting -> "Connecting"
             CameraSessionState.Disconnected -> "Disconnected"
-        }, "The current connection state reported by this device.",
+        }, "此设备报告的当前连接状态。",
         stringResource(R.string.settings_link_health), healthCaption, if (linked) health?.score else null,
         choices = listOf(
             MonitorSettingsChoiceSource(stringResource(R.string.settings_stream_preset),
@@ -374,7 +374,7 @@ internal fun OperatorSettingsScreen(
     val configuration = MonitorOperatorSettingsConfiguration("OpenZCine", linked, phase,
         closeOwned, onDisconnect?.let { disconnect -> { retainedAccount.retire(); disconnect() } }, emitHaptic, link,
         sharingSource(session, relaySharing, standalonePasscodes, settings, relaySharingEnabled, onRelayShareToggle, emitHaptic),
-        stringResource(R.string.settings_subtitle_sharing), "Broadcast & watchers", controls,
+        stringResource(R.string.settings_subtitle_sharing), stringResource(R.string.settings_rail_sharing).replace("\n", " "), controls,
         cache = MonitorSettingsCachePresentation(cacheSource, formatBytes = { cacheSizeLabel(context, it) },
             checking = stringResource(R.string.status_calculating), readFailure = stringResource(R.string.cache_read_failed),
             clearFailure = stringResource(R.string.cache_clear_failed), scopeHelp = stringResource(R.string.help_storage_cache),
@@ -388,9 +388,9 @@ internal fun OperatorSettingsScreen(
         legal = ZLegalDocuments,
         information = MonitorSettingsInformationSource(stringResource(R.string.system_theme_charcoal), "PTP / PTP-IP",
             appVersionText(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-            "Charcoal field-monitor chrome with gold accents, tuned for low reflection on set.",
-            "Camera control speaks standard PTP over USB and PTP-IP over Wi-Fi.",
-            "Current OpenZCine build from the native project metadata."),
+            "炭黑监看界面配金色点缀，针对片场低反光调校。",
+            "相机控制通过 USB 使用标准 PTP，通过 Wi-Fi 使用 PTP-IP。",
+            "基于原生项目元数据的当前 OpenZCine 版本。"),
         gyro = gyro,
         cameraPresets = cameraPresets,
         voicePreferences = voicePreferences,
@@ -524,7 +524,7 @@ private fun supportSource(actions: SystemSettingsActions, onReportProblem: () ->
                 accessibilityLabel = stringResource(R.string.system_open_support), action = { runAction(actions::openSupport) }),
             MonitorSupportAction("support.feature", stringResource(R.string.system_request_feature), actionTitle = stringResource(R.string.action_request),
                 accessibilityLabel = stringResource(R.string.system_request_feature), action = { runAction(actions::requestFeature) }),
-        ), AndroidSupportLinks.SOURCE, "View the OpenZCine project and contribute on GitHub.", "Read the OpenZCine terms of use.")
+        ), AndroidSupportLinks.SOURCE, "查看 OpenZCine 项目并在 GitHub 上参与贡献。", "阅读 OpenZCine 使用条款。")
 }
 
 private fun toastUnavailable(context: Context) {

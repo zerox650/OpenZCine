@@ -1,4 +1,5 @@
 package com.opencapture.openzcine.multiview
+import com.opencapture.monitorui.localizedCopy
 
 import androidx.compose.ui.res.stringResource
 import android.graphics.Bitmap
@@ -612,11 +613,11 @@ class ZCineMultiview(
         Column(Modifier.fillMaxWidth().testTag("multiview.settings.format"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((title, value) in rows) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(title, style = MonitorTypography.text(13f, FontWeight.Medium), color = MonitorPalette.muted)
+                    Text(localizedCopy(title), style = MonitorTypography.text(13f, FontWeight.Medium), color = MonitorPalette.muted)
                     Text(value ?: MultiviewTally.UNAVAILABLE, style = MonitorTypography.text(13f, FontWeight.Medium))
                 }
             }
-            Text(FORMAT_NOTE, style = MonitorTypography.text(12f, FontWeight.Normal), color = MonitorPalette.muted)
+            Text(localizedCopy(FORMAT_NOTE), style = MonitorTypography.text(12f, FontWeight.Normal), color = MonitorPalette.muted)
         }
     }
 
