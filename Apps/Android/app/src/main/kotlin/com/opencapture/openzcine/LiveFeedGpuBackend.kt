@@ -80,7 +80,14 @@ internal object LiveFeedGpuBackendFactory {
         return GlesLiveFeedBackend()
     }
 
-    private fun preferVulkan(appContext: Context): Boolean {
+    private fun preferVulkan(@Suppress("UNUSED_PARAMETER") appContext: Context): Boolean {
+        // Local fork: Vulkan's nativeSubmitBitmap blocks the main looper on a
+        // full GPU queue drain and vsync-paced image acquire (~65ms/frame on
+        // this device), starving Compose animations and occasionally failing
+        // the swapchain while the drum sheet is open. The GLES latest-wins
+        // surface is asynchronous and stays smooth. Opt back in with
+        // - Dopencapture.debug.vulkan_feed=1 for A/B checks.
+        if (System.getProperty("opencapture.debug.vulkan_feed", "0") != "1") return false
         if (Build.VERSION.SDK_INT < 29) return false
         // Floor devices (A12 / <4 GB): ship the proven GLES surface first.
         // Vulkan remains preferred on mid/high-RAM phones once native init succeeds.
